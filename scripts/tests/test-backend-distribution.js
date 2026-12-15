@@ -19,8 +19,10 @@ const modulePath = path.join(
   'backendRequirement.js',
 );
 const helperPath = path.join(root, 'build', 'installer-helper.ps1');
+// Windows 的 TEMP 可能包含 8.3 短目录名。让测试路径与安装器写入的完整路径一致。
+const tempRoot = fs.realpathSync.native(os.tmpdir());
 const resources = fs.mkdtempSync(
-  path.join(os.tmpdir(), 'autowsgr-backend-distribution-'),
+  path.join(tempRoot, 'autowsgr-backend-distribution-'),
 );
 const legacyItems = [
   'usersettings.yaml',
@@ -114,6 +116,16 @@ function windowsPowerShellExecutable() {
   return executable;
 }
 
+function windowsPowerShellEnvironment() {
+  // CI 由 pwsh 7 启动 Node。让 Windows PowerShell 5.1 自行构建模块路径，
+  // 避免优先加载 7 的同名模块而找不到 Get-FileHash 等内置命令。
+  const env = { ...process.env };
+  for (const name of Object.keys(env)) {
+    if (name.toLowerCase() === 'psmodulepath') delete env[name];
+  }
+  return env;
+}
+
 function runInstallerHelper(action, namedParameters) {
   const args = [
     '-NoProfile',
@@ -133,7 +145,7 @@ function runInstallerHelper(action, namedParameters) {
     encoding: 'utf8',
     windowsHide: true,
     env: {
-      ...process.env,
+      ...windowsPowerShellEnvironment(),
       PSExecutionPolicyPreference: 'Bypass',
     },
   });
@@ -282,7 +294,7 @@ function processIdsForExecutable(executablePath) {
     {
       encoding: 'utf8',
       env: {
-        ...process.env,
+        ...windowsPowerShellEnvironment(),
         [environmentVariable]: executablePath,
       },
       windowsHide: true,
@@ -680,7 +692,7 @@ function isJunctionUnavailable(error) {
 
 let junctionsAvailable = true;
 const junctionProbeRoot = fs.mkdtempSync(
-  path.join(os.tmpdir(), 'autowsgr-junction-probe-'),
+  path.join(tempRoot, 'autowsgr-junction-probe-'),
 );
 try {
   createDirectoryJunction(
@@ -1962,7 +1974,7 @@ try {
     ['-NoProfile', '-NonInteractive', '-Command', watchdogScript],
     {
       env: {
-        ...process.env,
+        ...windowsPowerShellEnvironment(),
         [watchdogExecutableVariable]: residualExecutable,
         [watchdogReadyVariable]: watchdogReady,
         [watchdogStopVariable]: watchdogStop,
