@@ -5511,6 +5511,22 @@
   "shipIndex": 651,
   "title": "卡萨比安卡"
  },
+ "1/652/XM_NORMAL_652.png": {
+  "shipIndex": 652,
+  "title": "俄亥俄"
+ },
+ "1/653/XM_NORMAL_653.png": {
+  "shipIndex": 653,
+  "title": "科西嘉人"
+ },
+ "1/654/XM_NORMAL_654.png": {
+  "shipIndex": 654,
+  "title": "S-189"
+ },
+ "1/655/XM_NORMAL_655.png": {
+  "shipIndex": 655,
+  "title": "水貂"
+ },
  "1/65_1/XM_NORMAL_65_1.png": {
   "shipIndex": 651,
   "title": "白雪"
@@ -13826,6 +13842,22 @@
  "1EB/651/XM_BROKEN_651.png": {
   "shipIndex": 651,
   "title": "卡萨比安卡"
+ },
+ "1EB/652/XM_BROKEN_652.png": {
+  "shipIndex": 652,
+  "title": "俄亥俄"
+ },
+ "1EB/653/XM_BROKEN_653.png": {
+  "shipIndex": 653,
+  "title": "科西嘉人"
+ },
+ "1EB/654/XM_BROKEN_654.png": {
+  "shipIndex": 654,
+  "title": "S-189"
+ },
+ "1EB/655/XM_BROKEN_655.png": {
+  "shipIndex": 655,
+  "title": "水貂"
  },
  "1EB/65_1/XM_BROKEN_65_1.png": {
   "shipIndex": 651,

@@ -108,8 +108,8 @@ assert.throws(
 const wsgNccRoot = wsgNccDataRoot(projectRoot);
 const wsgNccAssets = new Map([
   ['LICENSE', '17451f2f5d0bc57cd8911e26c2e0610c95d81ae36398278c464a89c63f737351'],
-  ['codebooks/cascade.npz', '81f1b3fb027f79d85f42dca86dc237fab5e0b8fe6c2da5a7c8bc52ac10a5be4b'],
-  ['gallery_meta.json', '503f58607c637b6fa727663d09527dd48b093fde2c4ed96370732507b916bbe4'],
+  ['codebooks/cascade.npz', 'bb7ee9a8bee85a0234051cde0716346d6b05870f9e6474600974c6e3863ea40a'],
+  ['gallery_meta.json', 'b44e387dd08bf0efd1f2772b24c4f0b193f1e471bc92f265e215b06d06811369'],
   ['python/SHA256SUMS', 'b82027e0e883494fb01df6e1bd793101ed981f1642bbd0e230a554c22762aa3f'],
 ]);
 for (const [relativePath, expectedSha256] of wsgNccAssets) {
@@ -124,6 +124,11 @@ for (const [relativePath, expectedSha256] of wsgNccAssets) {
 }
 const wsgNccNotice = fs.readFileSync(path.join(wsgNccRoot, 'NOTICE.md'), 'utf8');
 assert.match(wsgNccNotice, /https:\/\/github\.com\/CV-souryu\/WSG-NCC/);
+assert.ok(wsgNccNotice.includes('https://github.com/CV-souryu/WSG-NCC/releases/tag/v2026.09.18'));
+assert.match(wsgNccNotice, /df8708dba83141310b77038325c6897e238257fb/);
+for (const asset of ['codebooks/cascade.npz', 'gallery_meta.json']) {
+  assert.ok(wsgNccNotice.includes(wsgNccAssets.get(asset)), `WSG-NCC notice digest mismatch: ${asset}`);
+}
 assert.match(wsgNccNotice, /1739742a4aba63321b4ae67f590e899ac7dbefcb/);
 assert.match(wsgNccNotice, /v2026\.08\.28/);
 assert.match(wsgNccNotice, /939e0dcf8c45df4892638acce1c7ff6f4cd07c55/);

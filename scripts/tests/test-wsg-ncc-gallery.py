@@ -1,4 +1,4 @@
-"""Replay bundled costume keys and ambiguous matches without needing a device."""
+"""Check the bundled minicard gallery and replay matches without a device."""
 
 import json
 import os
@@ -7,33 +7,45 @@ from unittest.mock import Mock
 
 import numpy as np
 from autowsgr.vision.ship_card_recognizer import WsgNccShipCardRecognizer
+from cascade_ncc import CascadeRecognizer
 
 
-def check_costumes() -> None:
+def check_gallery() -> None:
     library = Path(os.environ["AUTOWSGR_SHIP_LIBRARY"]) / "manifest.json"
     gallery = Path(os.environ["AUTOWSGR_WSG_NCC_DATA"]) / "gallery_meta.json"
     manifest = json.loads(library.read_text(encoding="utf-8"))
     ships = {ship["id"]: ship for ship in manifest["ships"]}
     entries = json.loads(gallery.read_text(encoding="utf-8"))
-    costumes = {}
+    codebook = CascadeRecognizer(gallery.parent / "codebooks/cascade.npz", use_gpu=False)
+    keys = [key.replace("\\", "/") for key in codebook.keys]
+    assert len(keys) == len(entries) and set(keys) == entries.keys(), "Mismatched WSG-NCC assets"
+
+    cases = {}
     collisions = 0
     for key, entry in entries.items():
         base, separator, _ = Path(key).parent.name.partition("_")
         if separator:
-            costumes[key] = ships.get(int(base))
+            cases[key] = ships.get(int(base))
             collisions += entry["shipIndex"] in ships
     assert collisions > 0, "Expected costume indexes that are also other ships' IDs"
+    costume_count = len(cases)
+    # Include both versions of each new card in the same batch as the colliding costumes.
+    for ship_id in (652, 653, 654, 655):
+        for folder, state in (("1", "NORMAL"), ("1EB", "BROKEN")):
+            key = f"{folder}/{ship_id}/XM_{state}_{ship_id}.png"
+            assert entries[key]["shipIndex"] == ship_id, key
+            cases[key] = ships[ship_id]
 
     # Only replace the visual matches. The backend resolves IDs, names and types.
     engine = Mock()
     engine.recognize.side_effect = [
-        [[(None, 0.99, key)] for key in costumes],
-        [[] for ship in costumes.values() if ship is None],  # masked retry
+        [[(None, 0.99, key)] for key in cases],
+        [[] for ship in cases.values() if ship is None],  # masked retry
     ]
     recognizer = WsgNccShipCardRecognizer("", gallery, manifest_path=library, engine=engine)
-    cards = [np.zeros((2, 2, 3), dtype=np.uint8)] * len(costumes)
+    cards = [np.zeros((2, 2, 3), dtype=np.uint8)] * len(cases)
     identities = recognizer.recognize(cards)
-    for (key, ship), actual in zip(costumes.items(), identities, strict=True):
+    for (key, ship), actual in zip(cases.items(), identities, strict=True):
         if ship is None:
             assert actual is None, (key, actual)
             continue
@@ -44,7 +56,8 @@ def check_costumes() -> None:
             ship["name"],
             expected_type,
         ), (key, actual)
-    print(f"WSG-NCC verified {len(costumes)} costumes including {collisions} colliding keys")
+    print(f"WSG-NCC verified {len(keys)} codebook keys and {len(cases) - costume_count} new cards")
+    print(f"WSG-NCC verified {costume_count} costumes including {collisions} colliding keys")
 
 
 def check_tied_ships() -> None:
@@ -77,5 +90,5 @@ def check_tied_ships() -> None:
 
 
 if __name__ == "__main__":
-    check_costumes()
+    check_gallery()
     check_tied_ships()
