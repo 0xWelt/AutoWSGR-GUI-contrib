@@ -33,6 +33,9 @@ jobs:
       - name: Test build gate
         run: npm run test:build
 
+      - name: Check bundled ship library and strengthening data
+        run: node scripts/test-ship-library-contract.js
+
       - name: Test scheduler domain
         run: node scripts/tests/test-scheduler-domain.mjs
 

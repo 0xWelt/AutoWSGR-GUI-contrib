@@ -11101,6 +11101,91 @@
     }
   },
   {
+    "id": 10065611,
+    "title": "布里斯托尔",
+    "strengthenLevelUpExp": 30,
+    "strengthenSupply": {
+      "atk": 14,
+      "torpedo": 0,
+      "def": 11,
+      "airDef": 88
+    },
+    "strengthenMax": {
+      "atk": 600,
+      "torpedo": 0,
+      "def": 450,
+      "airDef": 900
+    }
+  },
+  {
+    "id": 10065713,
+    "title": "珊瑚海",
+    "strengthenLevelUpExp": 30,
+    "strengthenSupply": {
+      "atk": 0,
+      "torpedo": 0,
+      "def": 32,
+      "airDef": 123
+    },
+    "strengthenMax": {
+      "atk": 1350,
+      "torpedo": 0,
+      "def": 600,
+      "airDef": 900
+    }
+  },
+  {
+    "id": 10065812,
+    "title": "墨尔本",
+    "strengthenLevelUpExp": 20,
+    "strengthenSupply": {
+      "atk": 0,
+      "torpedo": 0,
+      "def": 12,
+      "airDef": 66
+    },
+    "strengthenMax": {
+      "atk": 600,
+      "torpedo": 0,
+      "def": 500,
+      "airDef": 600
+    }
+  },
+  {
+    "id": 10065911,
+    "title": "维斯比",
+    "strengthenLevelUpExp": 10,
+    "strengthenSupply": {
+      "atk": 0,
+      "torpedo": 12,
+      "def": 8,
+      "airDef": 0
+    },
+    "strengthenMax": {
+      "atk": 200,
+      "torpedo": 500,
+      "def": 150,
+      "airDef": 300
+    }
+  },
+  {
+    "id": 10066011,
+    "title": "U10",
+    "strengthenLevelUpExp": 12,
+    "strengthenSupply": {
+      "atk": 0,
+      "torpedo": 16,
+      "def": 7,
+      "airDef": 0
+    },
+    "strengthenMax": {
+      "atk": 240,
+      "torpedo": 600,
+      "def": 180,
+      "airDef": 0
+    }
+  },
+  {
     "id": 11000113,
     "title": "胡德",
     "strengthenLevelUpExp": 30,
@@ -12298,6 +12383,23 @@
       "atk": 0,
       "torpedo": 26,
       "def": 18,
+      "airDef": 0
+    },
+    "strengthenMax": {
+      "atk": 300,
+      "torpedo": 660,
+      "def": 300,
+      "airDef": 360
+    }
+  },
+  {
+    "id": 11007811,
+    "title": "Z24",
+    "strengthenLevelUpExp": 12,
+    "strengthenSupply": {
+      "atk": 0,
+      "torpedo": 24,
+      "def": 14,
       "airDef": 0
     },
     "strengthenMax": {
@@ -13821,6 +13923,23 @@
     }
   },
   {
+    "id": 11022613,
+    "title": "埃塞克斯",
+    "strengthenLevelUpExp": 36,
+    "strengthenSupply": {
+      "atk": 0,
+      "torpedo": 0,
+      "def": 20,
+      "airDef": 100
+    },
+    "strengthenMax": {
+      "atk": 1620,
+      "torpedo": 0,
+      "def": 900,
+      "airDef": 1080
+    }
+  },
+  {
     "id": 11022712,
     "title": "飞鹰",
     "strengthenLevelUpExp": 24,
@@ -15161,6 +15280,23 @@
       "torpedo": 0,
       "def": 750,
       "airDef": 900
+    }
+  },
+  {
+    "id": 11060213,
+    "title": "密西西比",
+    "strengthenLevelUpExp": 36,
+    "strengthenSupply": {
+      "atk": 61,
+      "torpedo": 0,
+      "def": 80,
+      "airDef": 66
+    },
+    "strengthenMax": {
+      "atk": 720,
+      "torpedo": 0,
+      "def": 720,
+      "airDef": 1080
     }
   },
   {

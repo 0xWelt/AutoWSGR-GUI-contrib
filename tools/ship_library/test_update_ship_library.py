@@ -171,9 +171,15 @@ class WikiShipTypeTest(unittest.TestCase):
         self.assertEqual(missing_assets, [])
 
         connection = sqlite3.connect(
-            library_root / "database" / "ships.sqlite3",
+            (library_root / "database" / "ships.sqlite3").as_uri() + "?mode=ro&immutable=1",
+            uri=True,
         )
         try:
+            active_ids = {
+                row[0]
+                for row in connection.execute("SELECT ship_id FROM ships WHERE is_active = 1")
+            }
+            self.assertEqual(active_ids, {ship["id"] for ship in ships})
             database_type_counts = dict(
                 connection.execute(
                     """

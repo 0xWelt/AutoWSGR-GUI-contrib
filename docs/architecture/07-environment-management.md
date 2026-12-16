@@ -107,10 +107,25 @@ WSG-NCC 运行数据和 Python runtime 必须随安装资源提供，不能依�
 `resource/wsg-ncc/python/SHA256SUMS` 固定完整 Python 文件集合和哈希，资源契约及发布
 契约同时检查源码、数据与完整性清单。
 
-`resource/strengthen.json` 的 source ID 按后端既有规则映射为 canonical ship ID。资源
-契约要求覆盖集合精确等于舰船清单，当前只显式排除 4 个没有可信强化业务数据的
-special ID：`8007`、`8009`、`8111`、`8116`。不得从同名普通舰复制或猜测数值；这些
-ID 若被识别为目标或素材，后端因缺少 `strengthenMax`/`strengthenSupply` 必须 fail closed。
+### 随包舰船资料和强化数据
+
+更新内置资料时，用 `resource/ship-library/manifest.json` 的舰船 ID 对齐 SQLite 活动记录和
+`resource/strengthen.json`，在同一个 PR 审查。先用
+`node scripts/check-ship-data.js [候选强化表路径]` 离线核对缺失、多余和重复 ID。
+省略路径时检查仓库内的表。运行 `npm test` 和 `npm run test:ship-library-updater`
+验证资源、数据库与清单。用户单独更新的图鉴不会改写内置强化表。
+
+本次按 [舰船配置快照](https://github.com/PackageInstaller/DataTable/blob/0fedd495ab493e3ad9d5c05e8b803378fce16377/MasterData/config/json/ship_h.json)
+的 `ship_index` 核对舰船，保留 `cid`、`title` 和逐舰 `strengthen_level_up_exp`。
+`strengthen_supply_exp` 对应素材贡献，`strengthen_top` 对应经验上限，按属性名读取并将
+`air_def` 转成 `airDef`。不得按舰种推断每级经验。
+[舰 R 百科修订 127254](https://www.zjsnrwiki.com/index.php?oldid=127254)
+可复核四项贡献和强化前后的面板差值。根据[墨尔本的数据修订](https://www.zjsnrwiki.com/index.php?diff=126477&oldid=126399)，
+ID 658 的装甲贡献为 12，火力经验上限为 `(30 - 0) × 20 = 600`。
+
+后端只支持源 ID 前缀 `10` 和 `11`。资源契约要求强化表覆盖清单中的每艘普通舰和改造舰。
+仅排除前缀为 `18` 的四个特殊形态（`8007`、`8009`、`8111`、`8116`），不得套用同名
+普通舰的数据。它们若被识别为目标或素材，后端须在缺少强化数据时停止操作。
 
 ## ADB 与模拟器
 
