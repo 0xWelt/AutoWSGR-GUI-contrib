@@ -2,6 +2,7 @@ const assert = require('assert/strict');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { checkShipData } = require('./check-ship-data.js');
 
 const projectRoot = path.join(__dirname, '..');
 const {
@@ -67,26 +68,42 @@ assert.ok(fs.existsSync(manifestPath), 'canonical ship manifest is missing');
 const strengthenPath = strengthenDataPath(projectRoot);
 assert.ok(fs.existsSync(strengthenPath), 'canonical strengthen data is missing');
 const strengthenData = JSON.parse(fs.readFileSync(strengthenPath, 'utf8'));
-assert.ok(Array.isArray(strengthenData) && strengthenData.length > 0, 'strengthen data must be a non-empty array');
-const canonicalStrengthenIds = new Set();
-for (const record of strengthenData) {
-  assert.equal(typeof record.id, 'number', 'strengthen record id must be numeric');
-  assert.equal(typeof record.title, 'string', 'strengthen record title must be text');
-  assert.equal(Number.isInteger(record.strengthenLevelUpExp), true, 'strengthen experience must be an integer');
-  assert.ok(record.strengthenLevelUpExp > 0, 'strengthen experience must be positive');
-  assert.deepEqual(Object.keys(record.strengthenSupply).sort(), ['airDef', 'atk', 'def', 'torpedo']);
-  assert.deepEqual(Object.keys(record.strengthenMax).sort(), ['airDef', 'atk', 'def', 'torpedo']);
+const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+checkShipData(manifest, strengthenData);
+assert.equal(manifest.counts.missing_assets, 0);
 
-  const prefix = Math.floor(record.id / 1_000_000);
-  assert.ok(prefix === 10 || prefix === 11, `unknown strengthen source id prefix: ${record.id}`);
-  const canonicalId = (prefix - 10) * 1000 + Math.floor(record.id / 100) % 10_000;
-  assert.equal(
-    canonicalStrengthenIds.has(canonicalId),
-    false,
-    `duplicate canonical strengthen id: ${canonicalId}`,
-  );
-  canonicalStrengthenIds.add(canonicalId);
-}
+// 即使两边总数没变，也必须识别出被替换的 ID。
+const [first, ...others] = strengthenData;
+const swapped = [...manifest.ships];
+const normalIndex = swapped.findIndex(ship => ship.variant === 'normal');
+const nextId = Math.max(...swapped.map(ship => ship.id)) + 1;
+swapped[normalIndex] = { ...swapped[normalIndex], id: nextId };
+assert.throws(
+  () => checkShipData({ ...manifest, ships: swapped }, strengthenData),
+  /强化表缺少 \[\d+.*多出 \[\d+/,
+);
+assert.throws(() => checkShipData(manifest, others), /强化表缺少 \[\d+/);
+assert.throws(() => checkShipData(manifest, [first, ...strengthenData]), /重复的强化舰船 ID/);
+assert.throws(
+  () => checkShipData(manifest, [{ ...first, strengthenLevelUpExp: 0 }, ...others]),
+  /每级经验必须是正整数/,
+);
+assert.throws(
+  () => checkShipData(manifest, [{ ...first, id: 18000713 }, ...others]),
+  /无效的强化源 ID/,
+);
+assert.throws(
+  () => checkShipData(manifest, [
+    { ...first, strengthenSupply: { ...first.strengthenSupply, def: -1 } },
+    ...others,
+  ]),
+  /strengthenSupply\.def 必须是非负整数/,
+);
+const duplicateShips = [manifest.ships[1], ...manifest.ships.slice(1)];
+assert.throws(
+  () => checkShipData({ ...manifest, ships: duplicateShips }, strengthenData),
+  /重复的舰船 ID/,
+);
 
 const wsgNccRoot = wsgNccDataRoot(projectRoot);
 const wsgNccAssets = new Map([
@@ -169,39 +186,6 @@ assert.equal(
   false,
   'WSG-NCC gallery metadata must be an object',
 );
-
-const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-assert.equal(manifest.ships.length, 894);
-assert.equal(manifest.counts.ships, 894);
-assert.equal(manifest.counts.missing_assets, 0);
-
-const canonicalShipIds = new Set(manifest.ships.map(ship => ship.id));
-const strengthenCoverageExclusions = new Map([
-  [8007, 'special variant: 提尔比茨（儿童节）'],
-  [8009, 'special variant: 萝德尼'],
-  [8111, 'special variant: 华盛顿（儿童节）'],
-  [8116, 'special variant: 戈本'],
-]);
-assert.deepEqual(
-  [...canonicalShipIds].filter(id => !canonicalStrengthenIds.has(id)).sort((left, right) => left - right),
-  [...strengthenCoverageExclusions.keys()],
-  'strengthen coverage gaps changed; do not invent data for unknown canonical ids',
-);
-const unmappedStrengthenCanonicalIds = new Set([
-  652, // 俄亥俄
-  653, // 科西嘉人
-  654, // S-189
-  655, // 水貂
-]);
-assert.deepEqual(
-  [...canonicalStrengthenIds].filter(id => !canonicalShipIds.has(id)).sort((left, right) => left - right),
-  [...unmappedStrengthenCanonicalIds].sort((left, right) => left - right),
-  'strengthen data contains unexpected unknown canonical ship ids',
-);
-for (const [id, reason] of strengthenCoverageExclusions) {
-  const ship = manifest.ships.find(candidate => candidate.id === id);
-  assert.equal(ship?.variant, 'special', `strengthen exclusion is no longer special: ${id} (${reason})`);
-}
 
 for (const ship of manifest.ships) {
   for (const assetPath of [ship.portrait, ship.background, ship.frame, ship.type_icon]) {
