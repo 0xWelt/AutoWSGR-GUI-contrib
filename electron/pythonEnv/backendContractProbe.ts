@@ -32,6 +32,13 @@ export function buildBackendRuntimeContractProbeLines(
     '    costume_id = getattr(ship_card_recognizer, "wsg_ncc_costume_ship_id", None)',
     '    if not callable(costume_id) or costume_id("1/65_2/XM_NORMAL_65_2.png", {"shipIndex": 652}) != 65:',
     "        raise _GuiBackendIncompatible('WSG-NCC 换装舰卡身份解析不兼容，请更新 AutoWSGR 后端')",
+    '    from autowsgr.types import ShipType',
+    '    select_identity = getattr(ship_card_recognizer, "select_ship_card_identity", None)',
+    '    card = ship_card_recognizer.ShipCardIdentity',
+    '    base = card(248, "大淀", ShipType.CL, 0.91, "1/248_2/XM_NORMAL_248_2.png")',
+    '    refit = card(1248, "大淀·改", ShipType.CAV, 0.91, "1/1248/XM_NORMAL_1248.png")',
+    '    if not callable(select_identity) or select_identity([base]) != base or select_identity([base, refit]) is not None:',
+    "        raise _GuiBackendIncompatible('WSG-NCC 舰卡同分处理不兼容，请更新 AutoWSGR 后端')",
     '    from autowsgr.scheduler.launcher import Launcher',
     '    from autowsgr.vision import FastOCREngine',
     // 禁止探针自动搜索模拟器，Linux 和 macOS 也可脱离设备验证。

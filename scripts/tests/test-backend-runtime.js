@@ -65,6 +65,10 @@ try {
     '    with patch.object(ship_card_recognizer, "wsg_ncc_costume_ship_id", legacy):',
     '        with TestCase().assertRaisesRegex(_GuiBackendIncompatible, "WSG-NCC"):',
     '            _verify_gui_runtime_contract()',
+    'for legacy in (None, lambda cards: cards[0], lambda cards: None):',
+    '    with patch.object(ship_card_recognizer, "select_ship_card_identity", legacy):',
+    '        with TestCase().assertRaisesRegex(_GuiBackendIncompatible, "WSG-NCC 舰卡同分"):',
+    '            _verify_gui_runtime_contract()',
     'import json, numpy as np',
     'from PIL import Image',
     // 解释器已有依赖也不能让空的 managed 目录通过检查。

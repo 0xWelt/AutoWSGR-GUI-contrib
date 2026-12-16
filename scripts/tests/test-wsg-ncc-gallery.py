@@ -1,4 +1,4 @@
-"""Replay bundled costume keys through the backend without needing a device."""
+"""Replay bundled costume keys and ambiguous matches without needing a device."""
 
 import json
 import os
@@ -47,5 +47,35 @@ def check_costumes() -> None:
     print(f"WSG-NCC verified {len(costumes)} costumes including {collisions} colliding keys")
 
 
+def check_tied_ships() -> None:
+    library = Path(os.environ["AUTOWSGR_SHIP_LIBRARY"]) / "manifest.json"
+    gallery = Path(os.environ["AUTOWSGR_WSG_NCC_DATA"]) / "gallery_meta.json"
+    # These pairs share the same card features but belong to distinct canonical ships.
+    pairs = [
+        (("1/248_2/XM_NORMAL_248_2.png", 248), ("1/1248/XM_NORMAL_1248.png", 1248)),
+        (("1EB/248_2/XM_BROKEN_248_2.png", 248), ("1EB/1248/XM_BROKEN_1248.png", 1248)),
+        (("1EB/6_2/XM_BROKEN_6_2.png", 6), ("1EB/1006/XM_BROKEN_1006.png", 1006)),
+    ]
+    singles = {key: ship_id for pair in pairs for key, ship_id in pair}
+    tied = [
+        [(None, 0.91, key) for key, _ in order] for pair in pairs for order in (pair, pair[::-1])
+    ]
+    engine = Mock()
+    engine.recognize.side_effect = [
+        [[(None, 0.91, key)] for key in singles] + tied + [[] for _ in tied],
+        tied,  # only empty results enter the masked retry
+    ]
+    recognizer = WsgNccShipCardRecognizer("", gallery, manifest_path=library, engine=engine)
+    results = recognizer.recognize(
+        [np.zeros((2, 2, 3), dtype=np.uint8)] * (len(singles) + 2 * len(tied))
+    )
+    # Verify each key on its own so a missing entry cannot masquerade as a rejected tie.
+    for (key, ship_id), actual in zip(singles.items(), results[: len(singles)], strict=True):
+        assert actual is not None and actual.ship_id == ship_id, (key, actual)
+    assert results[len(singles) :] == [None] * (2 * len(tied)), results[len(singles) :]
+    print(f"WSG-NCC rejected {2 * len(tied)} cross-ship ties")
+
+
 if __name__ == "__main__":
     check_costumes()
+    check_tied_ships()

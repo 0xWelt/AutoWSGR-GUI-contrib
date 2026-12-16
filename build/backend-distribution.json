@@ -2,7 +2,7 @@
   "id": "stable",
   "repository": "OpenWSGR/AutoWSGR",
   "ref": "main",
-  "commit": "fc3094609ab499a270a9dbcb98562181976ce3ef",
+  "commit": "8c3bd35d756e74a178513d0cf88cca312f587689",
   "forceUpdateOnInstall": true,
   "runtimeRequirements": [
     "requests>=2.32.5",
