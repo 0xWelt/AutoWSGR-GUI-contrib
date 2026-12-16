@@ -42,7 +42,7 @@ IPC 通过 `PythonEnvironmentService` 使用这些能力。
 | `external` + 外部 Python | 用户指定仓库和解释器 | 解释器自身环境 + 仓库 |
 
 external 仓库无效时直接失败，不能回退 managed，也不能把 GUI site-packages
-混入外部解释器。旧仓库不支持 FastOCR 或舰种 v2 时提示用户更新仓库，
+混入外部解释器。旧仓库不支持 FastOCR、舰种 v2 或 WSG-NCC 换装身份解析时提示用户更新仓库，
 避免自动重装依赖后仍无法启动。
 
 稳定版发布流程按 `build/backend-distribution.json` 将后端固定到明确提交。安装后
@@ -68,6 +68,12 @@ external 仓库无效时直接失败，不能回退 managed，也不能把 GUI s
 
 WSG-NCC 独立识别舰卡。后端保留环境变量的历史取值，通过
 `resolve_ocr_gpu_enabled` 决定是否尝试 WebGPU。
+
+换装卡所属舰由 AutoWSGR 根据图库父目录解析。环境探针调用后端的
+`wsg_ncc_costume_ship_id`，验证白雪换装 `65_2` 的所属舰是 65，即使图库的
+`shipIndex` 与俄亥俄的 652 相同。探针不加载码本或创建 GPU 设备。
+CI 通过 `scripts/tests/test-backend-runtime.js` 回放随包图库的全部换装路径，
+逐一核对图鉴的舰船 ID、名称和舰种。图鉴缺少所属舰时，该条目不能提供身份。
 
 | GUI 舰卡设置 | 传给后端的值 | WSG-NCC 行为 |
 |---|---|---|

@@ -58,6 +58,13 @@ try {
   delete env.AUTOWSGR_FASTOCR_THRESHOLD;
   const script = withResourcePythonBootstrap([
     buildBackendCapabilityProbe({ backendRoot: site ? null : repo, localSite: site, useLocalSite: !!site }),
+    'from unittest import TestCase',
+    'from unittest.mock import patch',
+    'from autowsgr.vision import ship_card_recognizer',
+    'for legacy in (None, lambda key, data: data["shipIndex"]):',
+    '    with patch.object(ship_card_recognizer, "wsg_ncc_costume_ship_id", legacy):',
+    '        with TestCase().assertRaisesRegex(_GuiBackendIncompatible, "WSG-NCC"):',
+    '            _verify_gui_runtime_contract()',
     'import json, numpy as np',
     'from PIL import Image',
     // 解释器已有依赖也不能让空的 managed 目录通过检查。
@@ -104,6 +111,8 @@ try {
     'cards.append(np.zeros((405, 192, 3), dtype=np.uint8))',
     'ids = load_default_ship_card_recognizer(use_gpu=False).recognize(cards)',
     'assert [i.ship_id if i else None for i in ids] == [1, 10, 1002, None], ids',
+    'import runpy',
+    'runpy.run_path(' + JSON.stringify(path.join(__dirname, 'test-wsg-ncc-gallery.py')) + ', run_name="__main__")',
     'print("WSG-NCC + Native OK")',
   ].join('\n'));
   const out = execFileSync(python, ['-X', 'utf8', '-c', script], {

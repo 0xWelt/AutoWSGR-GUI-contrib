@@ -27,6 +27,11 @@ export function buildBackendRuntimeContractProbeLines(
     // 旧版也有 FastOCREngine，但导入 Launcher 已会加载旧依赖。先按公开配置契约拒绝。
     "    if 'enhanced_ship_ocr' in OCRConfig.model_fields:",
     "        raise _GuiBackendIncompatible('请将 AutoWSGR 更新到默认使用内置 FastOCR 的版本')",
+    // 外部仓库也必须正确区分白雪换装和俄亥俄。只检查身份解析，不启动识别引擎。
+    '    from autowsgr.vision import ship_card_recognizer',
+    '    costume_id = getattr(ship_card_recognizer, "wsg_ncc_costume_ship_id", None)',
+    '    if not callable(costume_id) or costume_id("1/65_2/XM_NORMAL_65_2.png", {"shipIndex": 652}) != 65:',
+    "        raise _GuiBackendIncompatible('WSG-NCC 换装舰卡身份解析不兼容，请更新 AutoWSGR 后端')",
     '    from autowsgr.scheduler.launcher import Launcher',
     '    from autowsgr.vision import FastOCREngine',
     // 禁止探针自动搜索模拟器，Linux 和 macOS 也可脱离设备验证。
